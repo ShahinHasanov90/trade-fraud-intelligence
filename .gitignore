@@ -28,13 +28,13 @@ env/
 .env.*
 
 # Data files
-data/
+/data/
 *.parquet
 *.csv
 *.h5
 
 # Model artifacts
-artifacts/
+/artifacts/
 mlruns/
 mlflow.db
 
@@ -48,4 +48,10 @@ logs/
 
 # Coverage
 .coverage
+coverage.xml
 htmlcov/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

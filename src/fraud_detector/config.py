@@ -84,6 +84,27 @@ class MLflowConfig:
 
 
 @dataclass
+class DriftConfig:
+    """Thresholds for feature drift monitoring.
+
+    A numeric feature is flagged when its PSI reaches ``psi_threshold`` or
+    when the two-sample KS test is both significant (``p < ks_pvalue_threshold``)
+    and large enough (``statistic >= ks_statistic_threshold``). The KS effect
+    size guard prevents huge samples from flagging negligible shifts.
+    """
+
+    psi_threshold: float = 0.2
+    ks_pvalue_threshold: float = 0.01
+    ks_statistic_threshold: float = 0.1
+    n_bins: int = 10
+    reference_sample_size: int = 5000
+    min_drifted_features: int = 1
+    categorical_features: list[str] = field(
+        default_factory=lambda: ["origin_country", "transport_mode", "hs_code_chapter"]
+    )
+
+
+@dataclass
 class APIConfig:
     """Configuration for the FastAPI serving layer."""
 
@@ -108,6 +129,7 @@ class AppConfig:
     ensemble: EnsembleConfig = field(default_factory=EnsembleConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     mlflow: MLflowConfig = field(default_factory=MLflowConfig)
+    drift: DriftConfig = field(default_factory=DriftConfig)
     api: APIConfig = field(default_factory=APIConfig)
 
 
@@ -143,5 +165,6 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
         ensemble=EnsembleConfig(**raw.get("ensemble", {})),
         training=TrainingConfig(**raw.get("training", {})),
         mlflow=MLflowConfig(**raw.get("mlflow", {})),
+        drift=DriftConfig(**raw.get("drift", {})),
         api=APIConfig(**raw.get("api", {})),
     )

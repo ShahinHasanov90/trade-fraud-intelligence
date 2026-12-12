@@ -94,6 +94,18 @@ mlflow:
   registry_uri: "sqlite:///mlflow.db"
   log_models: true
 
+drift:
+  psi_threshold: 0.2           # PSI >= 0.2 is the common "significant shift" cut-off
+  ks_pvalue_threshold: 0.01
+  ks_statistic_threshold: 0.1  # KS effect-size guard against huge-n false alarms
+  n_bins: 10
+  reference_sample_size: 5000  # rows kept in the training-time snapshot for KS
+  min_drifted_features: 1      # report.is_drifted when >= this many features drift
+  categorical_features:
+    - origin_country
+    - transport_mode
+    - hs_code_chapter
+
 api:
   host: "0.0.0.0"
   port: 8000
