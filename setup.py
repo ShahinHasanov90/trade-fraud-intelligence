@@ -47,6 +47,7 @@ setup(
     entry_points={
         "console_scripts": [
             "fraud-detector=fraud_detector.api.app:main",
+            "fraud-pipeline=fraud_detector.cli:main",
         ],
     },
 )

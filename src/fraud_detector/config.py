@@ -119,6 +119,16 @@ class DriftConfig:
 
 
 @dataclass
+class RetrainConfig:
+    """Configuration for the champion/challenger retraining pipeline."""
+
+    holdout_size: float = 0.2
+    metric: str = "avg_precision"
+    min_improvement: float = 0.0
+    random_state: int = 42
+
+
+@dataclass
 class APIConfig:
     """Configuration for the FastAPI serving layer."""
 
@@ -145,6 +155,7 @@ class AppConfig:
     mlflow: MLflowConfig = field(default_factory=MLflowConfig)
     registry: RegistryConfig = field(default_factory=RegistryConfig)
     drift: DriftConfig = field(default_factory=DriftConfig)
+    retrain: RetrainConfig = field(default_factory=RetrainConfig)
     api: APIConfig = field(default_factory=APIConfig)
 
 
@@ -182,5 +193,6 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
         mlflow=MLflowConfig(**raw.get("mlflow", {})),
         registry=RegistryConfig(**raw.get("registry", {})),
         drift=DriftConfig(**raw.get("drift", {})),
+        retrain=RetrainConfig(**raw.get("retrain", {})),
         api=APIConfig(**raw.get("api", {})),
     )
