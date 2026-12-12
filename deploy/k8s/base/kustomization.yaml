@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Render: kubectl kustomize deploy/k8s/base
+# Apply:  kubectl apply -k deploy/k8s/base -n <namespace>
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: trade-fraud-intelligence
+    includeSelectors: false
+
+resources:
+  - serviceaccount.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+  - cronjob-drift-retrain.yaml
+  - cronjob-scheduled-retrain.yaml
+
+images:
+  - name: trade-fraud-intelligence
+    newName: ghcr.io/shahinhasanov90/trade-fraud-intelligence
+    newTag: latest

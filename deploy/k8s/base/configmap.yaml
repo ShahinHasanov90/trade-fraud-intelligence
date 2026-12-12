@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fraud-detector-env
+  labels:
+    app.kubernetes.io/name: fraud-detector
+data:
+  # MLflow tracking server (also hosts the Model Registry and proxies artifacts).
+  # Not deployed by these manifests -- point it at your MLflow service.
+  MLFLOW_TRACKING_URI: "http://mlflow.mlops.svc.cluster.local:5000"
+  # What the API serves. The alias is moved by `fraud-pipeline retrain`.
+  FRAUD_MODEL_URI: "models:/customs-fraud-detector@champion"
+  # Poll the registry and hot-swap the model when @champion moves (0 = off).
+  FRAUD_MODEL_RELOAD_SECONDS: "300"
+  # Thresholds and model hyperparameters live in the image's
+  # /app/config/model_config.yaml; mount a ConfigMap over /app/config and set
+  # FRAUD_DETECTOR_CONFIG to override them.
+  FRAUD_DETECTOR_CONFIG: "/app/config/model_config.yaml"
+  OMP_WAIT_POLICY: "PASSIVE"

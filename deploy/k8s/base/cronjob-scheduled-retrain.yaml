@@ -1,0 +1,80 @@
+# Weekly: retrain regardless of drift (catches label/concept drift that feature
+# drift cannot see); promotion is still gated on the held-out comparison.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fraud-detector-scheduled-retrain
+  labels:
+    app.kubernetes.io/name: fraud-detector
+    app.kubernetes.io/component: scheduled-retrain
+spec:
+  schedule: "0 3 * * 0"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: fraud-detector
+            app.kubernetes.io/component: scheduled-retrain
+        spec:
+          restartPolicy: Never
+          serviceAccountName: fraud-detector
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pipeline
+              image: trade-fraud-intelligence
+              imagePullPolicy: IfNotPresent
+              # The job's working dir is the writable scratch volume.
+              workingDir: /tmp
+              # The RetrainResult JSON goes to stdout (kubectl logs / log shipping).
+              command: ["fraud-pipeline"]
+              args:
+                - "retrain"
+                - "--trigger"
+                - "schedule"
+                - "--data"
+                - "/data/labeled/declarations.parquet"
+              envFrom:
+                - configMapRef:
+                    name: fraud-detector-env
+              resources:
+                requests:
+                  cpu: "1"
+                  memory: 2Gi
+                limits:
+                  cpu: "2"
+                  memory: 4Gi
+              env:
+                - name: OMP_NUM_THREADS
+                  value: "2"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: data
+              persistentVolumeClaim:
+                claimName: fraud-detector-data
+                readOnly: true

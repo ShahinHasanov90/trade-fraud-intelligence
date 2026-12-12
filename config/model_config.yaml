@@ -90,14 +90,42 @@ training:
 
 mlflow:
   experiment_name: "customs-fraud-detector"
+  # Local-dev defaults. MLFLOW_TRACKING_URI / MLFLOW_REGISTRY_URI override
+  # these (e.g. http://mlflow.mlops.svc:5000 in Kubernetes).
   tracking_uri: "sqlite:///mlflow.db"
   registry_uri: "sqlite:///mlflow.db"
   log_models: true
 
+registry:
+  model_name: "customs-fraud-detector"
+  champion_alias: "champion"      # what serving loads: models:/<name>@champion
+  challenger_alias: "challenger"  # every newly trained version
+  previous_alias: "previous"      # last champion, kept for rollback
+  register_on_train: true
+
+drift:
+  psi_threshold: 0.2           # PSI >= 0.2 is the common "significant shift" cut-off
+  ks_pvalue_threshold: 0.01
+  ks_statistic_threshold: 0.1  # KS effect-size guard against huge-n false alarms
+  n_bins: 10
+  reference_sample_size: 5000  # rows kept in the training-time snapshot for KS
+  min_drifted_features: 1      # report.is_drifted when >= this many features drift
+  categorical_features:
+    - origin_country
+    - transport_mode
+    - hs_code_chapter
+
+retrain:
+  holdout_size: 0.2       # labeled rows held out from training, used only for champion vs challenger
+  metric: "avg_precision" # one of: avg_precision, roc_auc, f1, precision, recall
+  min_improvement: 0.0    # challenger must beat champion by strictly more than this
+  random_state: 42
+
 api:
   host: "0.0.0.0"
   port: 8000
-  model_path: "artifacts/model_latest"
+  model_path: "artifacts/model_latest"  # local-dev fallback when the registry has no champion
+  model_uri: null  # default models:/customs-fraud-detector@champion; FRAUD_MODEL_URI overrides
   log_level: "info"
   cors_origins:
     - "http://localhost:3000"

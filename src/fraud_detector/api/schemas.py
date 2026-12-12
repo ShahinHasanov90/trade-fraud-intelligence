@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -93,6 +95,14 @@ class HealthResponse(BaseModel):
     version: str = Field(..., description="Application version.")
     model_loaded: bool = Field(
         ..., description="Whether the ML model is loaded and ready."
+    )
+    # Optional[...] rather than ``str | None``: pydantic evaluates annotations
+    # at runtime and the package still supports Python 3.9.
+    model_source: Optional[str] = Field(
+        default=None, description="Model URI or path the API loaded."
+    )
+    model_version: Optional[str] = Field(
+        default=None, description="Registry version behind the served alias, if any."
     )
 
 

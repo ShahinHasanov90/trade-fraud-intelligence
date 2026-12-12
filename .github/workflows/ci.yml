@@ -10,8 +10,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12"]
 
     steps:
       - uses: actions/checkout@v4
@@ -19,13 +20,83 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -e .
-          pip install pytest pytest-cov
+          pip install pytest pytest-cov kubernetes-validate
       - name: Run tests
         run: |
-          pytest tests/ -v --tb=short
+          pytest tests/ -v --tb=short --cov=fraud_detector --cov-report=term-missing --cov-report=xml
+      - name: Upload coverage report
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff
+        run: |
+          pip install ruff==0.17.7
+          ruff check src tests benchmarks
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+          pip install mypy==2.4.1 "pandas-stubs==2.3.3.260113" types-PyYAML
+      - name: mypy --strict (whole package, config in pyproject.toml)
+        run: mypy
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Render kustomizations
+        run: |
+          kubectl kustomize deploy/k8s/base > base.yaml
+          kubectl kustomize deploy/k8s/overlays/openshift > openshift.yaml
+      - name: Validate against Kubernetes schemas
+        run: |
+          pip install kubernetes-validate
+          # Route is an OpenShift CRD: reported as "no schema" (warning), not failed.
+          kubernetes-validate --strict base.yaml openshift.yaml
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t trade-fraud-intelligence:ci .
+      - name: Smoke test as an arbitrary UID with a read-only root FS (OpenShift-like)
+        run: |
+          docker run -d --name api --user 1000770000:0 --read-only --tmpfs /tmp:rw,mode=1777 \
+            -p 8080:8080 trade-fraud-intelligence:ci
+          for i in $(seq 1 30); do curl -fsS localhost:8080/health && break; sleep 2; done
+          curl -fsS localhost:8080/health | grep '"status":"ok"'
+          # No model in the image -> readiness must be 503
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/ready)" = "503"
+          docker run --rm --user 1000770000:0 --read-only --tmpfs /tmp:rw,mode=1777 \
+            trade-fraud-intelligence:ci fraud-pipeline --help
+          docker rm -f api

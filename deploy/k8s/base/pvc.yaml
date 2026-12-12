@@ -1,0 +1,16 @@
+# Labeled declarations and the recent scoring window read by the CronJobs:
+#   /data/labeled/declarations.parquet   (training + holdout, has is_fraud)
+#   /data/current/declarations.parquet   (recent requests, unlabeled)
+# Populated by an upstream export job (out of scope here).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fraud-detector-data
+  labels:
+    app.kubernetes.io/name: fraud-detector
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

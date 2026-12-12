@@ -1,0 +1,83 @@
+# Daily: PSI/KS drift check of the recent window against the champion's training
+# reference; only if drift exceeds the configured thresholds, train a challenger,
+# compare on held-out data and promote it if it is better (fraud-pipeline retrain).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fraud-detector-drift-retrain
+  labels:
+    app.kubernetes.io/name: fraud-detector
+    app.kubernetes.io/component: drift-retrain
+spec:
+  schedule: "0 2 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: fraud-detector
+            app.kubernetes.io/component: drift-retrain
+        spec:
+          restartPolicy: Never
+          serviceAccountName: fraud-detector
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pipeline
+              image: trade-fraud-intelligence
+              imagePullPolicy: IfNotPresent
+              # The job's working dir is the writable scratch volume.
+              workingDir: /tmp
+              # The RetrainResult JSON goes to stdout (kubectl logs / log shipping).
+              command: ["fraud-pipeline"]
+              args:
+                - "retrain"
+                - "--trigger"
+                - "drift"
+                - "--data"
+                - "/data/labeled/declarations.parquet"
+                - "--current"
+                - "/data/current/declarations.parquet"
+              envFrom:
+                - configMapRef:
+                    name: fraud-detector-env
+              resources:
+                requests:
+                  cpu: "1"
+                  memory: 2Gi
+                limits:
+                  cpu: "2"
+                  memory: 4Gi
+              env:
+                - name: OMP_NUM_THREADS
+                  value: "2"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: data
+                  mountPath: /data
+                  readOnly: true
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 2Gi
+            - name: data
+              persistentVolumeClaim:
+                claimName: fraud-detector-data
+                readOnly: true

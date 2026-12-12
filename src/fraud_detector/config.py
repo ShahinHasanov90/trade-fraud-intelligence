@@ -81,6 +81,51 @@ class MLflowConfig:
     tracking_uri: str = "sqlite:///mlflow.db"
     registry_uri: str = "sqlite:///mlflow.db"
     log_models: bool = True
+    # Where a *new* experiment stores its artifacts. ``None`` lets the
+    # tracking backend decide (``./mlruns`` for a local sqlite store).
+    artifact_location: str | None = None
+
+
+@dataclass
+class RegistryConfig:
+    """Configuration for the MLflow Model Registry (aliases, not stages)."""
+
+    model_name: str = "customs-fraud-detector"
+    champion_alias: str = "champion"
+    challenger_alias: str = "challenger"
+    previous_alias: str = "previous"
+    register_on_train: bool = True
+
+
+@dataclass
+class DriftConfig:
+    """Thresholds for feature drift monitoring.
+
+    A numeric feature is flagged when its PSI reaches ``psi_threshold`` or
+    when the two-sample KS test is both significant (``p < ks_pvalue_threshold``)
+    and large enough (``statistic >= ks_statistic_threshold``). The KS effect
+    size guard prevents huge samples from flagging negligible shifts.
+    """
+
+    psi_threshold: float = 0.2
+    ks_pvalue_threshold: float = 0.01
+    ks_statistic_threshold: float = 0.1
+    n_bins: int = 10
+    reference_sample_size: int = 5000
+    min_drifted_features: int = 1
+    categorical_features: list[str] = field(
+        default_factory=lambda: ["origin_country", "transport_mode", "hs_code_chapter"]
+    )
+
+
+@dataclass
+class RetrainConfig:
+    """Configuration for the champion/challenger retraining pipeline."""
+
+    holdout_size: float = 0.2
+    metric: str = "avg_precision"
+    min_improvement: float = 0.0
+    random_state: int = 42
 
 
 @dataclass
@@ -90,6 +135,9 @@ class APIConfig:
     host: str = "0.0.0.0"
     port: int = 8000
     model_path: str = "artifacts/model_latest"
+    # Registry URI served by default; ``FRAUD_MODEL_URI`` overrides it. When
+    # unset, ``models:/<registry.model_name>@<registry.champion_alias>`` is used.
+    model_uri: str | None = None
     log_level: str = "info"
     cors_origins: list[str] = field(
         default_factory=lambda: ["http://localhost:3000"]
@@ -108,6 +156,9 @@ class AppConfig:
     ensemble: EnsembleConfig = field(default_factory=EnsembleConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     mlflow: MLflowConfig = field(default_factory=MLflowConfig)
+    registry: RegistryConfig = field(default_factory=RegistryConfig)
+    drift: DriftConfig = field(default_factory=DriftConfig)
+    retrain: RetrainConfig = field(default_factory=RetrainConfig)
     api: APIConfig = field(default_factory=APIConfig)
 
 
@@ -121,6 +172,12 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
 
     Returns:
         Populated ``AppConfig`` instance.
+
+    Note:
+        Connection settings that differ per environment are read from the
+        environment at use time rather than here: ``MLFLOW_TRACKING_URI`` /
+        ``MLFLOW_REGISTRY_URI`` (see :mod:`fraud_detector.mlops.registry`)
+        and ``FRAUD_MODEL_URI`` (see :mod:`fraud_detector.api.app`).
     """
     if config_path is None:
         config_path = os.environ.get(
@@ -131,7 +188,7 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
     if not path.exists():
         return AppConfig()
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         raw: dict[str, Any] = yaml.safe_load(f) or {}
 
     return AppConfig(
@@ -143,5 +200,8 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
         ensemble=EnsembleConfig(**raw.get("ensemble", {})),
         training=TrainingConfig(**raw.get("training", {})),
         mlflow=MLflowConfig(**raw.get("mlflow", {})),
+        registry=RegistryConfig(**raw.get("registry", {})),
+        drift=DriftConfig(**raw.get("drift", {})),
+        retrain=RetrainConfig(**raw.get("retrain", {})),
         api=APIConfig(**raw.get("api", {})),
     )

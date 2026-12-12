@@ -13,6 +13,7 @@ from typing import Any
 
 import joblib
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 from xgboost import XGBClassifier
@@ -61,9 +62,9 @@ class FraudEnsemble:
 
     def fit(
         self,
-        X: pd.DataFrame | np.ndarray,
-        y: np.ndarray | pd.Series,
-        eval_set: list[tuple[np.ndarray, np.ndarray]] | None = None,
+        X: pd.DataFrame | npt.NDArray[Any],
+        y: npt.NDArray[Any] | pd.Series,
+        eval_set: list[tuple[npt.NDArray[Any], npt.NDArray[Any]]] | None = None,
     ) -> FraudEnsemble:
         """Train both component models.
 
@@ -116,7 +117,6 @@ class FraudEnsemble:
             eval_metric=self.xgb_config.eval_metric,
             random_state=self.xgb_config.random_state,
             n_jobs=self.xgb_config.n_jobs,
-            use_label_encoder=False,
         )
 
         fit_params: dict[str, Any] = {}
@@ -130,7 +130,7 @@ class FraudEnsemble:
         logger.info("Ensemble training complete.")
         return self
 
-    def predict_proba(self, X: pd.DataFrame | np.ndarray) -> np.ndarray:
+    def predict_proba(self, X: pd.DataFrame | npt.NDArray[Any]) -> npt.NDArray[np.float64]:
         """Compute blended fraud probability scores.
 
         Args:
@@ -142,26 +142,26 @@ class FraudEnsemble:
         Raises:
             RuntimeError: If the model has not been fitted.
         """
-        self._check_fitted()
+        iso_forest, xgb_classifier = self._components()
         X_arr = np.asarray(X, dtype=np.float32)
 
         # Isolation Forest: convert anomaly score to [0, 1]
-        iso_raw = self.isolation_forest.decision_function(X_arr)
+        iso_raw = iso_forest.decision_function(X_arr)
         iso_scores = 1.0 / (1.0 + np.exp(iso_raw))  # sigmoid transform
 
         # XGBoost: probability of class 1 (fraud)
-        xgb_scores = self.xgb_classifier.predict_proba(X_arr)[:, 1]
+        xgb_scores = xgb_classifier.predict_proba(X_arr)[:, 1]
 
         # Weighted blend
         w_iso = self.ensemble_config.isolation_forest_weight
         w_xgb = self.ensemble_config.xgboost_weight
         blended = (w_iso * iso_scores + w_xgb * xgb_scores) / (w_iso + w_xgb)
 
-        return blended
+        return np.asarray(blended, dtype=np.float64)
 
     def predict(
-        self, X: pd.DataFrame | np.ndarray, threshold: float | None = None
-    ) -> np.ndarray:
+        self, X: pd.DataFrame | npt.NDArray[Any], threshold: float | None = None
+    ) -> npt.NDArray[np.int32]:
         """Produce binary fraud predictions.
 
         Args:
@@ -240,6 +240,13 @@ class FraudEnsemble:
             "ensemble_xgb_weight": self.ensemble_config.xgboost_weight,
             "ensemble_threshold": self.ensemble_config.fraud_threshold,
         }
+
+    def _components(self) -> tuple[IsolationForest, XGBClassifier]:
+        """Return the fitted component models (raises if not fitted)."""
+        self._check_fitted()
+        if self.isolation_forest is None or self.xgb_classifier is None:
+            raise RuntimeError("FraudEnsemble is marked fitted but has no component models.")
+        return self.isolation_forest, self.xgb_classifier
 
     def _check_fitted(self) -> None:
         """Raise if the model has not been fitted."""
