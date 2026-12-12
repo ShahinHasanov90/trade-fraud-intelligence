@@ -124,7 +124,8 @@ retrain:
 api:
   host: "0.0.0.0"
   port: 8000
-  model_path: "artifacts/model_latest"
+  model_path: "artifacts/model_latest"  # local-dev fallback when the registry has no champion
+  model_uri: null  # default models:/customs-fraud-detector@champion; FRAUD_MODEL_URI overrides
   log_level: "info"
   cors_origins:
     - "http://localhost:3000"

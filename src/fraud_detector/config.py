@@ -135,6 +135,9 @@ class APIConfig:
     host: str = "0.0.0.0"
     port: int = 8000
     model_path: str = "artifacts/model_latest"
+    # Registry URI served by default; ``FRAUD_MODEL_URI`` overrides it. When
+    # unset, ``models:/<registry.model_name>@<registry.champion_alias>`` is used.
+    model_uri: str | None = None
     log_level: str = "info"
     cors_origins: list[str] = field(
         default_factory=lambda: ["http://localhost:3000"]
@@ -169,6 +172,12 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
 
     Returns:
         Populated ``AppConfig`` instance.
+
+    Note:
+        Connection settings that differ per environment are read from the
+        environment at use time rather than here: ``MLFLOW_TRACKING_URI`` /
+        ``MLFLOW_REGISTRY_URI`` (see :mod:`fraud_detector.mlops.registry`)
+        and ``FRAUD_MODEL_URI`` (see :mod:`fraud_detector.api.app`).
     """
     if config_path is None:
         config_path = os.environ.get(
