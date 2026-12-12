@@ -90,9 +90,18 @@ training:
 
 mlflow:
   experiment_name: "customs-fraud-detector"
+  # Local-dev defaults. MLFLOW_TRACKING_URI / MLFLOW_REGISTRY_URI override
+  # these (e.g. http://mlflow.mlops.svc:5000 in Kubernetes).
   tracking_uri: "sqlite:///mlflow.db"
   registry_uri: "sqlite:///mlflow.db"
   log_models: true
+
+registry:
+  model_name: "customs-fraud-detector"
+  champion_alias: "champion"      # what serving loads: models:/<name>@champion
+  challenger_alias: "challenger"  # every newly trained version
+  previous_alias: "previous"      # last champion, kept for rollback
+  register_on_train: true
 
 drift:
   psi_threshold: 0.2           # PSI >= 0.2 is the common "significant shift" cut-off

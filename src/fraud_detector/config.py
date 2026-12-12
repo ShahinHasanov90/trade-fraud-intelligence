@@ -81,6 +81,20 @@ class MLflowConfig:
     tracking_uri: str = "sqlite:///mlflow.db"
     registry_uri: str = "sqlite:///mlflow.db"
     log_models: bool = True
+    # Where a *new* experiment stores its artifacts. ``None`` lets the
+    # tracking backend decide (``./mlruns`` for a local sqlite store).
+    artifact_location: str | None = None
+
+
+@dataclass
+class RegistryConfig:
+    """Configuration for the MLflow Model Registry (aliases, not stages)."""
+
+    model_name: str = "customs-fraud-detector"
+    champion_alias: str = "champion"
+    challenger_alias: str = "challenger"
+    previous_alias: str = "previous"
+    register_on_train: bool = True
 
 
 @dataclass
@@ -129,6 +143,7 @@ class AppConfig:
     ensemble: EnsembleConfig = field(default_factory=EnsembleConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     mlflow: MLflowConfig = field(default_factory=MLflowConfig)
+    registry: RegistryConfig = field(default_factory=RegistryConfig)
     drift: DriftConfig = field(default_factory=DriftConfig)
     api: APIConfig = field(default_factory=APIConfig)
 
@@ -165,6 +180,7 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
         ensemble=EnsembleConfig(**raw.get("ensemble", {})),
         training=TrainingConfig(**raw.get("training", {})),
         mlflow=MLflowConfig(**raw.get("mlflow", {})),
+        registry=RegistryConfig(**raw.get("registry", {})),
         drift=DriftConfig(**raw.get("drift", {})),
         api=APIConfig(**raw.get("api", {})),
     )
