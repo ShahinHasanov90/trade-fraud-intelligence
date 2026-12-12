@@ -46,7 +46,7 @@ jobs:
       - name: Ruff
         run: |
           pip install ruff==0.17.7
-          ruff check src tests
+          ruff check src tests benchmarks
 
   typecheck:
     runs-on: ubuntu-latest

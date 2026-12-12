@@ -1,0 +1,58 @@
+{
+  "label": "synthetic data (fraud_detector.data.synthetic); not real customs declarations",
+  "data": {
+    "train_rows": 50000,
+    "train_seed": 7,
+    "train_fraud_rate": 0.0342,
+    "heldout_rows": 20000,
+    "heldout_seed": 8,
+    "heldout_fraud_rate": 0.0338
+  },
+  "model": {
+    "features_used": [
+      "price_per_kg",
+      "price_per_unit",
+      "weight_per_unit",
+      "declared_value_log",
+      "weight_log",
+      "quantity_log"
+    ],
+    "decision_threshold": 0.5,
+    "cv_folds": 0
+  },
+  "heldout_metrics": {
+    "precision": 0.1981,
+    "recall": 0.6074,
+    "f1": 0.2987,
+    "roc_auc": 0.8372,
+    "avg_precision": 0.4499
+  },
+  "internal_test_split_metrics": {
+    "precision": 0.211,
+    "recall": 0.6491,
+    "f1": 0.3185,
+    "roc_auc": 0.8486,
+    "avg_precision": 0.4922
+  },
+  "train_seconds": 4.6,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "xgboost": "2.1.4",
+      "mlflow": "2.22.5",
+      "fastapi": "0.168.0",
+      "starlette": "1.10.0"
+    },
+    "omp_env": {
+      "OMP_WAIT_POLICY": "PASSIVE",
+      "OMP_NUM_THREADS": null
+    },
+    "command": "python benchmarks/evaluate_synthetic.py --output benchmarks/results/evaluation.json"
+  }
+}
