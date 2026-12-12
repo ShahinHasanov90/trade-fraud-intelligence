@@ -27,9 +27,10 @@ setup(
         "dev": [
             "pytest>=7.4.0",
             "pytest-cov>=4.1.0",
-            "black>=23.0",
-            "flake8>=6.0",
-            "mypy>=1.7",
+            "ruff>=0.6",
+            "mypy>=1.10",
+            "pandas-stubs>=2.1,<2.4",
+            "types-PyYAML>=6.0",
             "pre-commit>=3.5",
         ],
     },

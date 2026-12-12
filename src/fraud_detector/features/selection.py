@@ -10,6 +10,7 @@ import logging
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from sklearn.feature_selection import VarianceThreshold
 
@@ -61,7 +62,7 @@ class FeatureSelector:
     def fit(
         self,
         X: pd.DataFrame,
-        y: pd.Series | np.ndarray | None = None,
+        y: pd.Series | npt.NDArray[Any] | None = None,
         feature_importances: dict[str, float] | None = None,
     ) -> FeatureSelector:
         """Fit the feature selector on training data.
@@ -115,7 +116,7 @@ class FeatureSelector:
     def fit_transform(
         self,
         X: pd.DataFrame,
-        y: pd.Series | np.ndarray | None = None,
+        y: pd.Series | npt.NDArray[Any] | None = None,
         feature_importances: dict[str, float] | None = None,
     ) -> pd.DataFrame:
         """Fit and transform in a single call."""

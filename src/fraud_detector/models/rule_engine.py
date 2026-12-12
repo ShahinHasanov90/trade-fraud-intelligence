@@ -11,7 +11,6 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from fraud_detector.config import RuleEngineConfig
@@ -119,9 +118,10 @@ class RuleEngine:
             DataFrame with added columns: ``rule_score``, ``rule_flags``,
             ``is_rule_flagged``.
         """
-        results = df.apply(
-            lambda row: self.screen(row.to_dict()), axis=1
-        )
+        results = [
+            self.screen({str(k): v for k, v in record.items()})
+            for record in df.to_dict(orient="records")
+        ]
         df = df.copy()
         df["rule_score"] = [r.rule_score for r in results]
         df["rule_flags"] = [r.fired_rules for r in results]

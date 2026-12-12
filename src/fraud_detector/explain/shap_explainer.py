@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 import shap
 
@@ -80,7 +81,7 @@ class FraudExplainer:
     def __init__(
         self,
         model: FraudEnsemble,
-        background_data: pd.DataFrame | np.ndarray | None = None,
+        background_data: pd.DataFrame | npt.NDArray[Any] | None = None,
     ) -> None:
         if not model.is_fitted:
             raise ValueError("Model must be fitted before creating explainer.")
@@ -100,7 +101,7 @@ class FraudExplainer:
 
     def explain(
         self,
-        X: pd.DataFrame | np.ndarray,
+        X: pd.DataFrame | npt.NDArray[Any],
         declaration_ids: list[str] | None = None,
     ) -> list[Explanation]:
         """Compute SHAP explanations for a set of declarations.
@@ -151,7 +152,7 @@ class FraudExplainer:
 
     def explain_single(
         self,
-        X_row: pd.DataFrame | np.ndarray,
+        X_row: pd.DataFrame | npt.NDArray[Any],
         declaration_id: str = "unknown",
     ) -> Explanation:
         """Explain a single declaration.
@@ -163,16 +164,13 @@ class FraudExplainer:
         Returns:
             An ``Explanation`` for the given declaration.
         """
-        if isinstance(X_row, pd.DataFrame):
-            X_row = X_row.iloc[:1]
-        else:
-            X_row = np.atleast_2d(X_row)
+        X_row = X_row.iloc[:1] if isinstance(X_row, pd.DataFrame) else np.atleast_2d(X_row)
 
         results = self.explain(X_row, declaration_ids=[declaration_id])
         return results[0]
 
     def feature_importance_summary(
-        self, X: pd.DataFrame | np.ndarray
+        self, X: pd.DataFrame | npt.NDArray[Any]
     ) -> pd.DataFrame:
         """Compute mean absolute SHAP values across the dataset.
 
