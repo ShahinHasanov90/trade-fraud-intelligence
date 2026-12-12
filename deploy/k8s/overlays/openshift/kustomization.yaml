@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# OpenShift: same workloads as base (already restricted-SCC compatible:
+# no fixed UID, non-root, read-only root FS, drop ALL) plus an edge-TLS Route.
+#   oc apply -k deploy/k8s/overlays/openshift -n <project>
+
+resources:
+  - ../../base
+  - route.yaml
+
+patches:
+  # In-cluster MLflow service name as exposed in the OpenShift project.
+  - target:
+      kind: ConfigMap
+      name: fraud-detector-env
+    patch: |-
+      - op: replace
+        path: /data/MLFLOW_TRACKING_URI
+        value: "http://mlflow.mlops.svc:5000"
+
+# Image from the project's internal registry (ImageStream push target).
+# `name` must match the image as rendered by base (after its own transformer).
+images:
+  - name: ghcr.io/shahinhasanov90/trade-fraud-intelligence
+    newName: image-registry.openshift-image-registry.svc:5000/fraud-detection/trade-fraud-intelligence
+    newTag: latest

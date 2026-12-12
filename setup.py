@@ -31,6 +31,7 @@ setup(
             "mypy>=1.10",
             "pandas-stubs>=2.1,<2.4",
             "types-PyYAML>=6.0",
+            "kubernetes-validate>=1.28",
             "pre-commit>=3.5",
         ],
     },
