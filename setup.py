@@ -18,7 +18,7 @@ setup(
     description="ML-powered fraud detection for customs trade declarations",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/ShahinHasanov90/customs-fraud-detector",
+    url="https://github.com/ShahinHasanov90/trade-fraud-intelligence",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     python_requires=">=3.9",
@@ -38,7 +38,7 @@ setup(
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
-        "License :: OSI Approved :: MIT License",
+        "License :: OSI Approved :: Apache Software License",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
