@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class FraudModelTrainer:
-    """End-to-end training pipeline for the customs fraud detection model.
+    """End-to-end training pipeline for the trade fraud detection model.
 
     Handles data splitting, feature engineering, model training with
     cross-validation, evaluation, and MLflow experiment logging.

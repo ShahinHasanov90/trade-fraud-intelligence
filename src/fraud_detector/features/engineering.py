@@ -1,4 +1,4 @@
-"""Feature engineering for customs declaration data.
+"""Feature engineering for import declaration data.
 
 Derives numerical features from raw declaration fields, including price
 ratios, statistical deviations from historical norms, and trade-partner
@@ -34,7 +34,7 @@ _DEFAULT_RISK_BASELINE: float = 0.10
 
 
 class FeatureEngineer:
-    """Transforms raw customs declarations into ML-ready feature vectors.
+    """Transforms raw import declarations into ML-ready feature vectors.
 
     This class encapsulates all feature derivation logic so that the same
     transformations can be applied consistently during training and inference.

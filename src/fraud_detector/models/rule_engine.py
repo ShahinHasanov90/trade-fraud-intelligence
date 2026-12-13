@@ -1,6 +1,6 @@
 """Rule-based fraud screening engine.
 
-Applies deterministic rules to customs declarations to flag obvious fraud
+Applies deterministic rules to import declarations to flag obvious fraud
 patterns before ML scoring. Each rule returns a flag name and a severity
 weight that feeds into the final risk score.
 """
@@ -47,7 +47,7 @@ class ScreeningResult:
 
 
 class RuleEngine:
-    """Deterministic rule-based screening for customs declarations.
+    """Deterministic rule-based screening for import declarations.
 
     The rule engine evaluates each declaration against a set of configurable
     rules. It is designed to catch straightforward fraud patterns that do not

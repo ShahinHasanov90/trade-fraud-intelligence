@@ -1,4 +1,4 @@
-"""FastAPI application for real-time customs fraud scoring.
+"""FastAPI application for real-time trade fraud scoring.
 
 Exposes REST endpoints for single and batch declaration scoring, health
 checks, and model metadata retrieval.
@@ -126,8 +126,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(
-    title="Customs Fraud Detector",
-    description="ML-powered fraud detection for customs trade declarations.",
+    title="Trade Fraud Detector",
+    description="ML-powered fraud detection for import declarations.",
     version=__version__,
     lifespan=lifespan,
 )
@@ -153,7 +153,7 @@ async def health_check() -> HealthResponse:
 
 @app.post("/predict", response_model=PredictionResponse, tags=["scoring"])
 async def predict(declaration: DeclarationRequest) -> PredictionResponse:
-    """Score a single customs declaration for fraud risk."""
+    """Score a single import declaration for fraud risk."""
     start = time.perf_counter()
     try:
         response = _score_declaration(declaration)
@@ -172,7 +172,7 @@ async def predict(declaration: DeclarationRequest) -> PredictionResponse:
 
 @app.post("/predict/batch", response_model=BatchResponse, tags=["scoring"])
 async def predict_batch(batch: BatchRequest) -> BatchResponse:
-    """Score a batch of customs declarations."""
+    """Score a batch of import declarations."""
     predictions = [_score_declaration(d) for d in batch.declarations]
     flagged = sum(1 for p in predictions if p.is_flagged)
     return BatchResponse(

@@ -77,7 +77,7 @@ class TrainingConfig:
 class MLflowConfig:
     """Configuration for MLflow experiment tracking."""
 
-    experiment_name: str = "customs-fraud-detector"
+    experiment_name: str = "trade-fraud-detector"
     tracking_uri: str = "sqlite:///mlflow.db"
     registry_uri: str = "sqlite:///mlflow.db"
     log_models: bool = True

@@ -6,16 +6,16 @@ from pydantic import BaseModel, Field
 
 
 class DeclarationRequest(BaseModel):
-    """Incoming customs declaration to be scored for fraud risk."""
+    """Incoming import declaration to be scored for fraud risk."""
 
     declaration_id: str = Field(
-        ..., description="Unique identifier for the customs declaration."
+        ..., description="Unique identifier for the import declaration."
     )
     hs_code: str = Field(
         ..., description="Harmonized System commodity code (e.g., '8471.30')."
     )
     declared_value_usd: float = Field(
-        ..., gt=0, description="Declared customs value in USD."
+        ..., gt=0, description="Declared import value in USD."
     )
     weight_kg: float = Field(
         ..., gt=0, description="Gross weight of the shipment in kilograms."

@@ -8,13 +8,13 @@
 
 ### Changed
 - Upgraded XGBoost ensemble with hyperparameter tuning
-- Improved feature engineering: 40+ derived features
+- Improved feature engineering
 
 ### Fixed
-- Precision improvement from 0.85 to 0.89 via feature selection
+- Precision improvement via feature selection
 
 ## [1.0.0] - 2025-09-01
 ### Added
 - Initial release: Rule engine + Isolation Forest ensemble
-- FastAPI serving endpoint with sub-100ms latency
-- Feature engineering pipeline for customs declarations
+- FastAPI serving endpoint
+- Feature engineering pipeline for import declarations

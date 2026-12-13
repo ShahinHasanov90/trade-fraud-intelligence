@@ -1,4 +1,4 @@
-# Customs Fraud Detector - Model Configuration
+# Trade Fraud Detector - Model Configuration
 # =============================================
 
 data:
@@ -89,7 +89,7 @@ training:
   random_state: 42
 
 mlflow:
-  experiment_name: "customs-fraud-detector"
+  experiment_name: "trade-fraud-detector"
   tracking_uri: "sqlite:///mlflow.db"
   registry_uri: "sqlite:///mlflow.db"
   log_models: true

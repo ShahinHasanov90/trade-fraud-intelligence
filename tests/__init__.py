@@ -1,1 +1,1 @@
-"""Test suite for customs fraud detector."""
+"""Test suite for trade fraud detector."""

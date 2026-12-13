@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 class FraudEnsemble:
-    """Ensemble model for customs fraud detection.
+    """Ensemble model for trade fraud detection.
 
     Combines an Isolation Forest (unsupervised anomaly scoring) with an
     XGBoost binary classifier (supervised fraud prediction). The final

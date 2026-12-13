@@ -1,8 +1,8 @@
 """
-Customs Fraud Detector
+Trade Fraud Detector
 ======================
 
-ML-powered fraud detection system for customs trade declarations.
+ML-powered fraud detection system for import declarations.
 Combines rule-based screening with ensemble ML models to flag suspicious shipments.
 """
 

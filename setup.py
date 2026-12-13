@@ -1,4 +1,4 @@
-"""Setup configuration for customs-fraud-detector."""
+"""Setup configuration for trade-fraud-detector."""
 
 from setuptools import setup, find_packages
 
@@ -11,14 +11,14 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
     ]
 
 setup(
-    name="customs-fraud-detector",
+    name="trade-fraud-detector",
     version="0.3.1",
     author="Shahin Hasanov",
     author_email="shahin.hasanov@example.com",
-    description="ML-powered fraud detection for customs trade declarations",
+    description="ML-powered fraud detection for import declarations",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/ShahinHasanov90/customs-fraud-detector",
+    url="https://github.com/ShahinHasanov90/trade-fraud-intelligence",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     python_requires=">=3.9",
